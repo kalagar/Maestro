@@ -7,7 +7,7 @@
     <item name="android:enforceNavigationBarContrast">false</item>
     <item name="android:windowBackground">#141414</item>
     <item name="android:colorBackground">#0A0A0A</item>
-    <item name="colorPrimary">#346BF1</item>
+    <item name="colorPrimary">#C026D3</item>
     <item name="colorOnPrimary">#FFFFFF</item>
     <item name="colorSecondary">#A1A1AA</item>
     <item name="colorOnSecondary">#0A0A0A</item>

@@ -3,9 +3,9 @@ import * as Atom from "effect/reactivity/Atom";
 import { Platform } from "nitro-ui-core";
 import { type FontAsset, setDefaultTextFonts } from "nitro-ui-renderer";
 
-import dmSansRegular from "../assets/fonts/DMSans_400Regular.ttf";
-import dmSansMedium from "../assets/fonts/DMSans_500Medium.ttf";
-import dmSansBold from "../assets/fonts/DMSans_700Bold.ttf";
+import dmSansRegular from "../assets/fonts/Exo2_400Regular.ttf";
+import dmSansMedium from "../assets/fonts/Exo2_500Medium.ttf";
+import dmSansBold from "../assets/fonts/Exo2_700Bold.ttf";
 import mesloRegular from "../assets/fonts/MesloLGS-NF-Regular.ttf";
 import { t3Platform } from "../platform/native.ts";
 import { preferencesAtom } from "../state/preferences.ts";
@@ -46,9 +46,9 @@ export const MONO_FONT_ASSETS: Readonly<Record<MobileMonoFontId, FontAsset | und
 export const NATIVE_UI_FONT_NAMES: Readonly<Record<MobileFontId, NativeFontNames>> = {
   system: { regular: SYSTEM_UI_NAME, medium: SYSTEM_UI_NAME, bold: SYSTEM_UI_NAME },
   "dm-sans": {
-    regular: "DMSans-Regular",
-    medium: "DMSans-Medium",
-    bold: "DMSans-Bold",
+    regular: "Exo2-Regular",
+    medium: "Exo2-Medium",
+    bold: "Exo2-Bold",
   },
 };
 

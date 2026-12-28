@@ -103,7 +103,7 @@ export const NITRO_LICENSES: ReadonlyArray<LicenseEntry> = [
     version: "1.2.0-t3.20",
     license: "MIT",
     source: "https://github.com/juliusmarminge/enriched-markdown",
-    noticeText: mitNotice("Copyright (c) Software Mansion and T3 Code contributors"),
+    noticeText: mitNotice("Copyright (c) Software Mansion and FA Code contributors"),
   },
   {
     key: "ratex@0.1.15",
@@ -172,11 +172,13 @@ export const NITRO_LICENSES: ReadonlyArray<LicenseEntry> = [
   },
   {
     key: "dm-sans",
-    name: "DM Sans",
+    name: "Exo 2",
     version: "Google Fonts",
     license: "OFL-1.1",
-    source: "https://github.com/googlefonts/dm-fonts",
-    noticeText: oflNotice("Copyright 2014-2023 The DM Sans Project Authors (Colophon Foundry)."),
+    source: "https://github.com/googlefonts/Exo-2.0",
+    noticeText: oflNotice(
+      "Copyright 2013 The Exo 2 Project Authors (https://github.com/googlefonts/Exo-2.0)",
+    ),
   },
   {
     key: "meslolgs-nf",

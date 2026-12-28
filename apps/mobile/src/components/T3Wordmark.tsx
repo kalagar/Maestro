@@ -9,7 +9,7 @@ export function T3Wordmark(props: {
   readonly color?: ColorValue;
   readonly colorClassName?: string;
 }) {
-  const aspectRatio = 94.3941 / 56.96;
+  const aspectRatio = 42.496 / 56.96;
   return (
     <Svg
       accessibilityLabel="T3"

@@ -25,10 +25,10 @@ export const MOBILE_FONT_FAMILIES: Readonly<Record<MobileFontId, MobileFontFamil
     bold: SYSTEM_FAMILY,
   },
   "dm-sans": {
-    regular: "DMSans-Regular",
-    medium: "DMSans-Medium",
-    semibold: "DMSans-Bold",
-    bold: "DMSans-Bold",
+    regular: "Exo2-Regular",
+    medium: "Exo2-Medium",
+    semibold: "Exo2-Bold",
+    bold: "Exo2-Bold",
   },
 };
 
@@ -37,7 +37,7 @@ export const MOBILE_MONO_FONT_FAMILIES: Readonly<Record<MobileMonoFontId, string
   meslo: "MesloLGS-NF-Regular",
 };
 
-export const DEFAULT_MOBILE_FONT_ID: MobileFontId = Platform.OS === "ios" ? "system" : "dm-sans";
+export const DEFAULT_MOBILE_FONT_ID: MobileFontId = "dm-sans";
 export const DEFAULT_MOBILE_MONO_FONT_ID: MobileMonoFontId = "system";
 
 export function resolveMobileFontId(value: unknown): MobileFontId {

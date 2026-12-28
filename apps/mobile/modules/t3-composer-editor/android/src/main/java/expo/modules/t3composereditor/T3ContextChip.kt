@@ -88,12 +88,12 @@ class T3ContextChip(
   }
 
   companion object {
-    private const val DM_SANS_MEDIUM = "DMSans-Medium"
+    private const val DM_SANS_MEDIUM = "Exo2-Medium"
 
-    /** Matches the iOS chips: DM Sans text gets DM Sans Medium, anything else the platform medium. */
+    /** Matches the iOS chips: Exo 2 text gets Exo 2 Medium, anything else the platform medium. */
     fun typefaceFor(fontFamily: String): Typeface {
       val fonts = ReactFontManager.getInstance()
-      return if (fontFamily.startsWith("DMSans") && DM_SANS_MEDIUM in fonts.customFontFamilies) {
+      return if (fontFamily.startsWith("Exo2") && DM_SANS_MEDIUM in fonts.customFontFamilies) {
         fonts.getTypeface(DM_SANS_MEDIUM, Typeface.NORMAL, null)
       } else {
         Typeface.create("sans-serif-medium", Typeface.NORMAL)

@@ -3,8 +3,9 @@ import * as NodeOS from "node:os";
 
 import type { DesktopBridge } from "@t3tools/contracts/ipc";
 import { defaultInclude, defineConfig } from "vite-plus";
-import { Rolldown } from "vite-plus/pack";
+import { Rolldown, type PackUserConfig } from "vite-plus/pack";
 
+import { rebrandPlugin } from "../../branding/rebrand.ts";
 import { isDesktopRuntimeExternalDependency } from "../../scripts/lib/desktop-external-packages.ts";
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
 import { testWorkerLimit } from "../../packages/shared/src/testing/workerLimit.ts";
@@ -68,6 +69,9 @@ const pageWorldFunction = (): Rolldown.Plugin => ({
   },
 });
 
+const rebranded = (entries: Array<PackUserConfig>): Array<PackUserConfig> =>
+  entries.map((entry) => ({ ...entry, plugins: [entry.plugins, rebrandPlugin()] }));
+
 export default defineConfig({
   run: {
     tasks: {
@@ -110,7 +114,7 @@ export default defineConfig({
       },
     },
   },
-  pack: [
+  pack: rebranded([
     {
       format: "cjs",
       outDir: "dist-electron",
@@ -218,7 +222,7 @@ export default defineConfig({
       outExtensions: () => ({ js: ".cjs" }),
       entry: ["src/mac-permission-preload.ts"],
     },
-  ],
+  ]),
   test: {
     ...testWorkerLimit(),
     // The Windows lane runs workspace suites concurrently; filesystem-heavy

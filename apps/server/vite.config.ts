@@ -5,6 +5,7 @@ import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { defineConfig, mergeConfig } from "vite-plus";
 
+import { rebrand, rebrandPlugin } from "../../branding/rebrand.ts";
 import baseConfig from "../../vite.config.ts";
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
 import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version.ts";
@@ -106,6 +107,7 @@ export default mergeConfig(
     },
     pack: {
       plugins: [
+        rebrandPlugin(),
         {
           // Every server module reads its version from this manifest import.
           name: "t3code:build-version",
@@ -198,13 +200,15 @@ export default mergeConfig(
       },
       define: {
         get __T3CODE_SERVER_ASSETS__() {
-          return JSON.stringify(readServerAssets());
+          return rebrand(JSON.stringify(readServerAssets()));
         },
         get __T3CODE_PI_MCP_EXTENSION__() {
           return JSON.stringify(
-            NodeFS.readFileSync(
-              new URL("../../packages/provider-pi/src/server/mcpExtension.ts", import.meta.url),
-              "utf8",
+            rebrand(
+              NodeFS.readFileSync(
+                new URL("../../packages/provider-pi/src/server/mcpExtension.ts", import.meta.url),
+                "utf8",
+              ),
             ),
           );
         },

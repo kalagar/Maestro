@@ -166,9 +166,9 @@ export type MobileMonoFontId = typeof MobileMonoFontId.Type;
 
 export function resolveMobileFontId(
   preference: MobileFontId | null | undefined,
-  platformOs: string,
+  _platformOs: string,
 ): MobileFontId {
-  return preference ?? (platformOs === "android" ? "dm-sans" : "system");
+  return preference ?? "dm-sans";
 }
 
 export const FollowUpBehavior = Schema.Literals(["queue", "steer"]);

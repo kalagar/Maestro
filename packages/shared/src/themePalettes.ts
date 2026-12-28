@@ -1,3 +1,5 @@
+import { FOOBAR_DARK, FOOBAR_LIGHT } from "./foobarTheme.ts";
+
 export const BUILT_IN_THEME_IDS = ["t3-chat", "grove", "ocean", "ember", "iris"] as const;
 
 export const MOBILE_DEFAULT_THEME_ID = "t3-code";
@@ -177,6 +179,7 @@ export const T3_CODE_LIGHT_THEME_COLORS: ThemeColors = {
   terminalSelection: "#d0d6dd",
   terminalScrollbar: "#d6d6d6",
   terminalScrollbarHover: "#bdbdbd",
+  ...FOOBAR_LIGHT,
 };
 
 export const T3_CODE_DARK_THEME_COLORS: ThemeColors = {
@@ -241,6 +244,7 @@ export const T3_CODE_DARK_THEME_COLORS: ThemeColors = {
   terminalSelection: "#343a47",
   terminalScrollbar: "#222222",
   terminalScrollbarHover: "#363636",
+  ...FOOBAR_DARK,
 };
 
 /** Colors every tinted theme shares. */

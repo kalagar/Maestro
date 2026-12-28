@@ -1,0 +1,189 @@
+/* foobar brand layer over the stock theme. Palette mirrors packages/shared/src/foobarTheme.ts.
+   Selectable themes set a non-empty data-theme-id and keep their own colors. */
+@import "@fontsource-variable/exo-2";
+
+:root {
+  /* The signature gradient always runs cyan to magenta; never reverse it. */
+  --foobar-gradient: linear-gradient(90deg, #06b6d4, #e11d9b, #c026d3);
+  --foobar-cta: linear-gradient(135deg, #e11d9b, #c026d3);
+}
+
+html:root:not([data-theme-id]:not([data-theme-id=""])) {
+  --background: #fafbfc;
+  --surface-raised: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #c026d3;
+  --primary-foreground: #ffffff;
+  --secondary: #f8fafc;
+  --secondary-foreground: #0f172a;
+  --muted: #f8fafc;
+  --muted-foreground: #475569;
+  --placeholder: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --message-surface: #eef2f7;
+  --message-action-hover: #a21caf;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #c026d3;
+  --info: #06b6d4;
+  --info-foreground: #0e7490;
+  --update: #0891b2;
+  --update-foreground: #0e7490;
+  --code-background: #f8fafc;
+  --terminal-cursor: #c026d3;
+  --terminal-selection-background: rgb(15 23 42 / 16%);
+
+  /* Artwork behind the sidebar header and send button on dev and nightly builds. */
+  --stage-art-top: #0f172a;
+  --stage-art-mid: #58206f;
+  --stage-art-bottom: #c026d3;
+  --stage-art-highlight: #06b6d4;
+  --stage-art-secondary: #e11d9b;
+  --stage-art-tertiary: #c026d3;
+  --stage-art-line: #ffffff;
+  --stage-art-celeste-highlight: #06b6d4;
+  --stage-art-celeste-secondary: #0e7490;
+  --stage-art-violet-highlight: #e11d9b;
+  --stage-art-grid-line: #ffffff;
+  --stage-night-top: #0f172a;
+  --stage-night-mid: #58206f;
+  --stage-night-bottom: #c026d3;
+  --stage-night-highlight: #06b6d4;
+  --stage-night-secondary: #e11d9b;
+  --stage-night-tertiary: #c026d3;
+  --stage-night-line: #ffffff;
+  --stage-night-glow-highlight: #06b6d4;
+  --stage-night-glow-secondary: #e11d9b;
+  --stage-night-sparkle: #ffffff;
+
+  &,
+  & [data-app-sidebar] {
+    --sidebar: #f8fafc;
+    --sidebar-foreground: #0f172a;
+    --sidebar-muted-foreground: #475569;
+    --sidebar-control-surface: #f1f5f9;
+    --sidebar-row-hover: #f1f5f9;
+    --sidebar-row-active: #ffffff;
+    --sidebar-row-selected: #ffffff;
+    --sidebar-border: #e2e8f0;
+    --sidebar-stage-fade: var(--sidebar);
+  }
+
+  & [data-app-sidebar] {
+    --background: #fafbfc;
+    --foreground: #0f172a;
+    --card: #ffffff;
+    --card-foreground: #0f172a;
+    --accent: #f1f5f9;
+    --accent-foreground: #0f172a;
+    --muted: #f8fafc;
+    --muted-foreground: #475569;
+    --border: #e2e8f0;
+    --input: #cbd5e1;
+  }
+
+  @variant dark {
+    --background: #0f172a;
+    --surface-raised: #162036;
+    --foreground: #f1f5f9;
+    --card: #162036;
+    --card-foreground: #f1f5f9;
+    --popover: #1a2540;
+    --popover-foreground: #f1f5f9;
+    --primary: #c026d3;
+    --secondary: #1a2540;
+    --secondary-foreground: #f1f5f9;
+    --muted: #1a2540;
+    --muted-foreground: #94a3b8;
+    --placeholder: #94a3b8;
+    --accent: #1e293b;
+    --accent-foreground: #f8fafc;
+    --message-surface: #1e293b;
+    --message-action-hover: #a21caf;
+    --border: #243049;
+    --input: #334155;
+    --ring: #06b6d4;
+    --info-foreground: #22d3ee;
+    --update: #06b6d4;
+    --update-foreground: #22d3ee;
+    --code-background: #0b1122;
+    --terminal-cursor: #22d3ee;
+    --terminal-selection-background: rgb(148 163 184 / 28%);
+
+    &,
+    & [data-app-sidebar] {
+      --sidebar: #0a0e24;
+      --sidebar-foreground: #f1f5f9;
+      --sidebar-muted-foreground: #94a3b8;
+      --sidebar-control-surface: #141a34;
+      --sidebar-row-hover: #151b38;
+      --sidebar-row-active: #1e2547;
+      --sidebar-row-selected: #1a2040;
+      --sidebar-border: #1c2342;
+    }
+
+    & [data-app-sidebar] {
+      --background: #0a0e24;
+      --foreground: #f1f5f9;
+      --card: #0a0e24;
+      --card-foreground: #f1f5f9;
+      --accent: #1e2547;
+      --accent-foreground: #f8fafc;
+      --muted: #141a34;
+      --muted-foreground: #94a3b8;
+      --secondary-label: #94a3b8;
+      --border: #1c2342;
+      --input: #2b3459;
+    }
+  }
+
+  /* Primary actions carry the brand CTA gradient. */
+  & :is([data-slot="button"].bg-primary, button.bg-message-action):not(:disabled) {
+    border-color: transparent;
+    background-image: var(--foobar-cta);
+    background-origin: border-box;
+
+    &:is(:hover, [data-pressed]) {
+      filter: brightness(1.06);
+    }
+  }
+
+  /* The gradient divider sits along the top edge of the sidebar. */
+  & [data-app-sidebar]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: 3px;
+    background: var(--foobar-gradient);
+    pointer-events: none;
+  }
+}
+
+/* Brand shape and type, whichever theme is selected. */
+[data-slot="button"] {
+  --control-radius: 9999px;
+
+  &:not(.font-normal) {
+    font-weight: 600;
+  }
+}
+
+[data-slot="card"],
+[data-slot="settings-group"],
+[data-slot="dialog-popup"] {
+  border-radius: 1rem;
+}
+
+:is(h1, h2, h3):not(.chat-markdown *) {
+  font-weight: 700;
+
+  & .font-medium {
+    font-weight: inherit;
+  }
+}
