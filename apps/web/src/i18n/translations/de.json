@@ -9322,6 +9322,8 @@
   "f3bab99c3035d8e4": "Agenten melden auch selbstständig Probleme mit T3 Code, auf die sie stoßen, etwa ein fehlgeschlagenes T3-Tool.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Threads in der Seitenleiste in Projektordnern gruppieren. Angeheftete Threads bleiben oben, Zurückgestellte und Erledigte bleiben unter den Ordnern.",
+  "82f421ff12778d2f": "Chat-Tabs",
+  "569e5b150db24939": "Die offenen Chats jedes Projekts als Tabs über der Unterhaltung behalten.",
   "36cb362e5532a52c": "Schlichte Seitenleiste ausschalten",
   "2538540e3b2f58ed": "Schlichte Seitenleiste einschalten",
   "ccc1e5c173b087a2": "Schlichte Seitenleiste (nach Projekt gruppieren)",

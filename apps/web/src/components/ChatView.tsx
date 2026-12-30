@@ -399,6 +399,7 @@ import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
 import { ChatHeader } from "./chat/ChatHeader";
+import { ChatTabStrip, useCloseChatTab } from "./ChatTabStrip";
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
@@ -644,6 +645,7 @@ export default function ChatView(props: ChatViewProps) {
   const canOperateThread = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const canOperateTerminal = useEnvironmentScope(environmentId, AuthTerminalOperateScope);
   const draftId = routeKind === "draft" ? props.draftId : null;
+  const closeChatTab = useCloseChatTab();
   const handleNewThread = useNewThreadHandler();
   const routeThreadRef = scopeThreadRef(environmentId, threadId);
   const routeThreadKey = scopedThreadKey(routeThreadRef);
@@ -3418,7 +3420,10 @@ export default function ChatView(props: ChatViewProps) {
       ...rightPanelShortcuts,
       ...threadLifecycleShortcuts,
       "rightPanel.close": ({ event }) => {
-        if (!activeRightPanelSurface) return false;
+        if (!activeRightPanelSurface) {
+          if (embedded || poppedOut || event.repeat || !activeThreadRef) return false;
+          return closeChatTab(activeThreadRef, true);
+        }
         if (!event.repeat) closeActiveRightPanelSurfaceStable();
       },
       "thread.copyReference": ({ event }) => {
@@ -4273,6 +4278,14 @@ export default function ChatView(props: ChatViewProps) {
               {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
             />
           </header>
+        )}
+        {embedded || poppedOut ? null : (
+          <ChatTabStrip
+            environmentId={activeThread.environmentId}
+            projectId={activeThread.projectId}
+            threadId={activeThread.id}
+            title={activeThread.title}
+          />
         )}
 
         <div className="relative flex min-h-0 min-w-0 flex-1">

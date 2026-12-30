@@ -12,6 +12,7 @@ import {
 import { T, useGT, useMessages } from "gt-react";
 
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
+import { useChatTabsStore } from "~/chatTabsStore";
 import { isElectron } from "~/env";
 import {
   updateClientSettings,
@@ -50,6 +51,7 @@ export function LabsSettingsPanel() {
     <SettingsPageContainer banner={<LabsNotice />}>
       <SettingsSection {...subsection("beta")}>
         <BoringSidebarRow />
+        <ChatTabsRow />
         <ThreadGroupsRow />
         <ThreadGroupTintRow />
         <BroadcastModeRow />
@@ -120,6 +122,25 @@ function BoringSidebarRow() {
         </div>
       ) : null}
     </SettingsRow>
+  );
+}
+
+function ChatTabsRow() {
+  const enabled = useChatTabsStore((state) => state.enabled);
+  const gt = useGT();
+  return (
+    <SettingsRow
+      title={gt`Chat tabs`}
+      devicePreference
+      description={gt`Keep each project's open chats as tabs above the conversation.`}
+      control={
+        <Switch
+          checked={enabled}
+          onCheckedChange={(checked) => useChatTabsStore.getState().setEnabled(Boolean(checked))}
+          aria-label={gt`Chat tabs`}
+        />
+      }
+    />
   );
 }
 
