@@ -65,10 +65,10 @@ export function useOlderSettledShelf(input: {
     return (thread: EnvironmentThreadShell) => isListedSettledThread(thread.source, frontier);
   }, [shelf]);
   const unloadedCount = useCallback(
-    (threads: ReadonlyArray<EnvironmentThreadShell>) =>
+    (threads: ReadonlyArray<EnvironmentThreadShell>, within = scopes) =>
       unloadedOlderSettledCount({
         olderSettled: (environmentId) => shelf.get(environmentId)?.older ?? null,
-        scopes,
+        scopes: within,
         threads,
       }),
     [shelf, scopes],

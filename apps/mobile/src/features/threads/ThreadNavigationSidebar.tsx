@@ -341,6 +341,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     scopeByKey: folderScopeByKey,
     preferredProjectKey: preferredFolderProjectKey,
     toggleShowAll: toggleProjectFolderShowAll,
+    showAll: showAllInProjectFolder,
     resolveNewThreadProject,
   } = useThreadListProjectFolders({
     enabled: boringSidebarEnabled,
@@ -396,6 +397,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     contentOnlyThreadKeys,
     olderSettledShelf,
     olderSettledFailed,
+    loadOlderInFolder,
   } = useThreadList({
     threads: launchingThreads,
     pendingTasks,
@@ -661,6 +663,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             hasQueuedMessages={item.hasQueuedMessages}
             snoozed={item.item.snoozed}
             pinned={item.item.pinned}
+            settled={item.item.settled}
             wokeAt={item.item.wokeAt}
             snoozePresetMinute={snoozePresetMinute}
             resolvedSnoozePresets={resolvedSnoozePresets.get(thread.environmentId)}
@@ -746,6 +749,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
         );
       case "list-project-folder":
       case "list-project-folder-more":
+      case "list-project-folder-older":
         return renderThreadListProjectFolderRow({
           item,
           scopeByKey: folderScopeByKey,
@@ -757,6 +761,10 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
           onNewThreadInProject,
           onToggle: toggleProjectFolder,
           onToggleShowAll: toggleProjectFolderShowAll,
+          onLoadOlder: (folderKey) => {
+            showAllInProjectFolder(folderKey);
+            loadOlderInFolder(folderKey);
+          },
           pane: "sidebar",
         });
       case "list-working-shelf":

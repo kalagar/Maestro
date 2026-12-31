@@ -1277,6 +1277,8 @@ function ThreadListRowView(props: ThreadRowData) {
   const { item, context } = props;
   const { thread, variant } = item.item;
   const snoozedRow = item.item.snoozed;
+  // A settled row inside a project folder keeps the folder look but offers a slim row's actions.
+  const actionVariant = item.item.settled ? "slim" : variant;
   const project = context.project;
   const canOperate = context.canOperate;
   const denied = context.operateDenied;
@@ -1293,7 +1295,7 @@ function ThreadListRowView(props: ThreadRowData) {
   const snoozeGateNowMs = useNowAfter(snoozeGateExpiryMs === null ? null : snoozeGateExpiryMs + 1);
   const resolveSwipeActions = () =>
     resolveThreadListSwipeActions({
-      variant,
+      variant: actionVariant,
       settlementSupported: context.settlementSupported,
       snoozeSupported: context.snoozeSupported,
       snoozable: canSnooze(thread, { now: new Date(snoozeGateNowMs).toISOString() }),
@@ -1497,7 +1499,7 @@ function ThreadListRowView(props: ThreadRowData) {
     const snoozeEntries = showSnoozeMenu("menu", resolveSnoozeMenu(swipeActions));
     const menu = threadRowMenu({
       thread,
-      variant,
+      variant: actionVariant,
       snoozed: snoozedRow,
       context,
       regenerating,
@@ -1658,6 +1660,7 @@ function ThreadListRowView(props: ThreadRowData) {
       : rowStyles.sidebarTone;
   preloadRowIcons(theme, tone);
   const inFolder = variant === "folder";
+  const parkedInFolder = inFolder && (snoozedRow || item.item.settled === true);
   const folderCard = inFolder ? threadCardStatus(thread, item.item.wokeAt, context) : null;
   const syncDimmed =
     context.syncing === true &&
@@ -1775,9 +1778,12 @@ function ThreadListRowView(props: ThreadRowData) {
             <Text
               fontSize={16}
               lineHeight={TITLE_LINE_HEIGHT}
-              fontWeight={inFolder && !folderCard?.recede ? "medium" : "regular"}
+              fontWeight={inFolder && !parkedInFolder && !folderCard?.recede ? "medium" : "regular"}
               color={
-                tone.status ?? (inFolder && !folderCard?.muteTitle ? tone.foreground : tone.muted)
+                tone.status ??
+                (inFolder && !parkedInFolder && !folderCard?.muteTitle
+                  ? tone.foreground
+                  : tone.muted)
               }
               numberOfLines={1}
               iosRenderer="core-text"
@@ -1789,7 +1795,10 @@ function ThreadListRowView(props: ThreadRowData) {
             <HighlightedTitle
               parts={folderTitleParts}
               color={
-                tone.status ?? (inFolder && !folderCard?.muteTitle ? tone.foreground : tone.muted)
+                tone.status ??
+                (inFolder && !parkedInFolder && !folderCard?.muteTitle
+                  ? tone.foreground
+                  : tone.muted)
               }
               style={regenerating || folderCard?.fade ? OPACITY_DIM_STYLE : OPACITY_FULL_STYLE}
             />
@@ -1819,7 +1828,7 @@ function ThreadListRowView(props: ThreadRowData) {
         {item.hasQueuedMessages ? (
           <Icon name="tray.and.arrow.up" size={12} color={tone.muted} />
         ) : null}
-        {folderCard !== null ? (
+        {folderCard !== null && !snoozedRow ? (
           renderStatusControl({
             card: folderCard,
             environmentId: thread.environmentId,

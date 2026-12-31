@@ -97,6 +97,7 @@ import type {
   ThreadListGroupHeading,
   ThreadListProjectFolderListItem,
   ThreadListProjectFolderMoreListItem,
+  ThreadListProjectFolderOlderListItem,
   ThreadListVariant,
 } from "@t3tools/client-runtime/state/thread-list";
 import type { HomeProjectScope } from "../home/homeThreadList";
@@ -1107,15 +1108,75 @@ const ThreadListProjectFolderMoreRow = memo(function ThreadListProjectFolderMore
   );
 });
 
+const ThreadListProjectFolderOlderRow = memo(function ThreadListProjectFolderOlderRow(props: {
+  readonly folderKey: string;
+  readonly state: ThreadListProjectFolderOlderListItem["state"];
+  readonly pane?: "screen" | "sidebar";
+  readonly onPress: (folderKey: string) => void;
+}) {
+  const gt = useGT();
+  const sidebarPane = props.pane === "sidebar";
+  const label =
+    props.state === "loading"
+      ? gt({ context: "older threads are loading" })`Loading`
+      : props.state === "failed"
+        ? gt`Could not load older threads. Retry`
+        : gt`Load older`;
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      disabled={props.state === "loading"}
+      onPress={() => props.onPress(props.folderKey)}
+      className={cn(
+        "min-h-9 flex-row items-center gap-2",
+        sidebarPane ? "pl-[38px] pr-3" : "pl-[45px] pr-5",
+      )}
+      style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+    >
+      <SymbolView
+        name="chevron.down"
+        size={13}
+        tintColorClassName={
+          sidebarPane ? "accent-drawer-foreground-muted" : "accent-foreground-muted"
+        }
+        type="monochrome"
+      />
+      <Text
+        className={cn(
+          "text-sm",
+          sidebarPane ? "text-drawer-foreground-muted" : "text-foreground-muted",
+        )}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+});
+
 export function renderThreadListProjectFolderRow(input: {
-  readonly item: ThreadListProjectFolderListItem | ThreadListProjectFolderMoreListItem;
+  readonly item:
+    | ThreadListProjectFolderListItem
+    | ThreadListProjectFolderMoreListItem
+    | ThreadListProjectFolderOlderListItem;
   readonly scopeByKey: ReadonlyMap<string, HomeProjectScope>;
   readonly resolveNewThreadProject: (scope: HomeProjectScope) => EnvironmentProject | undefined;
   readonly onNewThreadInProject: (project: EnvironmentProject) => void;
   readonly onToggle: (folderKey: string) => void;
   readonly onToggleShowAll: (folderKey: string) => void;
+  readonly onLoadOlder: (folderKey: string) => void;
   readonly pane: "screen" | "sidebar";
 }) {
+  if (input.item.type === "list-project-folder-older") {
+    return (
+      <ThreadListProjectFolderOlderRow
+        folderKey={input.item.folderKey}
+        state={input.item.state}
+        onPress={input.onLoadOlder}
+        pane={input.pane}
+      />
+    );
+  }
   if (input.item.type === "list-project-folder-more") {
     return (
       <ThreadListProjectFolderMoreRow
@@ -1484,6 +1545,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly hasQueuedMessages?: boolean;
   readonly snoozed?: boolean;
   readonly pinned?: boolean;
+  /** A settled thread listed inside its project folder. */
+  readonly settled?: boolean;
   readonly wokeAt: string | null;
   readonly snoozeWakeLabelText?: string;
   readonly timeLabel: string;
@@ -1587,6 +1650,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const selectionMode = props.selectionMode === true;
   const multiSelected = selectionMode && props.multiSelected === true;
   const inFolder = variant === "folder";
+  const parkedInFolder = inFolder && (snoozedRow || props.settled === true);
   const dormant = useSwipeRowDormant(props.activationKey);
 
   const { providerStack, providerIconUrl } = useMemo(() => {
@@ -1791,7 +1855,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const handleMoveDown = useCallback(() => onMoveThread?.(thread, "down"), [onMoveThread, thread]);
   const handleArchive = useCallback(() => onArchiveThread(thread), [onArchiveThread, thread]);
 
-  const canUnsettle = variant === "slim";
+  const canUnsettle = variant === "slim" || props.settled === true;
   // The gate's only time-dependent edge is the queued-turn grace window, so its
   // expiry is known without a clock: evaluate at the message's own timestamp.
   // A gate held by runtime status has no expiry, and no clock tick opens it.
@@ -1802,7 +1866,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const snoozeGateNowMs = useNowAfter(snoozeGateExpiryMs === null ? null : snoozeGateExpiryMs + 1);
   const snoozeGateNow = new Date(snoozeGateNowMs).toISOString();
   const swipeActions = resolveThreadListSwipeActions({
-    variant,
+    variant: canUnsettle ? "slim" : variant,
     settlementSupported: props.settlementSupported,
     snoozeSupported: props.snoozeSupported,
     snoozable: canSnooze(thread, { now: snoozeGateNow }),
@@ -2762,8 +2826,10 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             <Text
               className={cn(
                 "text-base",
-                inFolder && !recede && "font-t3-medium",
-                inFolder || selected ? titleColor : rowAppearance.mutedForegroundClassName,
+                inFolder && !recede && !parkedInFolder && "font-t3-medium",
+                (inFolder && !parkedInFolder) || selected
+                  ? titleColor
+                  : rowAppearance.mutedForegroundClassName,
                 (isRegeneratingTitle || (inFolder && fadeCard)) && "opacity-55",
               )}
               numberOfLines={1}
@@ -2817,7 +2883,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             ? threadRowItemNode({ id: "issues", form: null, key: "issues" }, rowItemContent, m)
             : null}
           {props.hasQueuedMessages ? <QueuedMessageIcon selected={selected} /> : null}
-          {inFolder && statusNode ? (
+          {inFolder && !snoozedRow && statusNode ? (
             fadeCard ? (
               <View className="opacity-55">{statusNode}</View>
             ) : (

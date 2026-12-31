@@ -76,7 +76,7 @@ Mobile cannot drag threads or add several selected threads to a group; use web o
 
 ### Group threads by project (beta)
 
-Enable **Settings → Labs → Boring sidebar (group by project)** on web, desktop, or mobile (per device) to group active threads into collapsible project folders. Pinned threads stay above; Snoozed and Settled stay below. In this mode, the Working section and active thread reordering are disabled (dragging a thread onto the composer on web/desktop still works). On web and desktop, drop a thread on another project's folder to open **Move to project…** with that project first.
+Threads are grouped into collapsible project folders. Turn **Settings → Labs → Boring sidebar (group by project)** off or on per device, on web, desktop, or mobile. Each folder holds all its project's threads, including pinned, snoozed, and settled ones. When a project has older settled threads that are not on this device yet, open the folder and choose **Load older** at its end. In this mode, the Working section and active thread reordering are disabled (dragging a thread onto the composer on web/desktop still works). On web and desktop, drop a thread on another project's folder to open **Move to project…** with that project first.
 
 On web and desktop, set **Settings → General → Project order** to **Manual**, then drag a project heading onto another heading to move the folder and its threads. Pinned projects stay above unpinned projects.
 
