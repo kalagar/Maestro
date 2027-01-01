@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "FA Code",
-  "short_name": "FA Code",
+  "name": "CodeFA",
+  "short_name": "CodeFA",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

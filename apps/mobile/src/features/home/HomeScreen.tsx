@@ -497,6 +497,7 @@ export function HomeScreen(props: HomeScreenProps) {
     scopeByKey: folderScopeByKey,
     preferredProjectKey: preferredFolderProjectKey,
     toggleShowAll: toggleProjectFolderShowAll,
+    showAll: showAllInProjectFolder,
     resolveNewThreadProject,
   } = useThreadListProjectFolders({
     enabled: boringSidebarEnabled,
@@ -553,6 +554,7 @@ export function HomeScreen(props: HomeScreenProps) {
     contentOnlyThreadKeys,
     olderSettledShelf,
     olderSettledFailed,
+    loadOlderInFolder,
   } = useThreadList({
     threads: props.threads,
     pendingTasks: props.pendingTasks,
@@ -774,7 +776,11 @@ export function HomeScreen(props: HomeScreenProps) {
         />
       );
     }
-    if (item.type === "list-project-folder" || item.type === "list-project-folder-more") {
+    if (
+      item.type === "list-project-folder" ||
+      item.type === "list-project-folder-more" ||
+      item.type === "list-project-folder-older"
+    ) {
       return renderThreadListProjectFolderRow({
         item,
         scopeByKey: folderScopeByKey,
@@ -786,6 +792,10 @@ export function HomeScreen(props: HomeScreenProps) {
         onNewThreadInProject,
         onToggle: toggleProjectFolder,
         onToggleShowAll: toggleProjectFolderShowAll,
+        onLoadOlder: (folderKey) => {
+          showAllInProjectFolder(folderKey);
+          loadOlderInFolder(folderKey);
+        },
         pane: sidebarSurface ? "sidebar" : "screen",
       });
     }
@@ -856,6 +866,7 @@ export function HomeScreen(props: HomeScreenProps) {
         hasQueuedMessages={item.hasQueuedMessages}
         snoozed={item.item.snoozed}
         pinned={item.item.pinned}
+        settled={item.item.settled}
         wokeAt={item.item.wokeAt}
         snoozePresetMinute={snoozePresetMinute}
         resolvedSnoozePresets={resolvedSnoozePresets.get(thread.environmentId)}

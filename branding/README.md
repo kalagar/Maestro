@@ -1,6 +1,6 @@
-# FA Code branding
+# CodeFA branding
 
-This fork of T3 Code ships as **FA Code**, in the foobar Agency brand. Source files keep upstream's
+This fork of T3 Code ships as **CodeFA**, in the foobar Agency brand. Source files keep upstream's
 name so that rebases do not conflict on it; the name changes when the app is bundled.
 
 | What                                   | Where                                                                                                        |

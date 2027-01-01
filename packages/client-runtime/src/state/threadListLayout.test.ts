@@ -4,6 +4,7 @@ import { mSource, type M } from "gt-i18n";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { editedThreadGroup, groupDraft, threadGroupEdits } from "../threadGroupEditor.ts";
+import type { EnvironmentThreadShell } from "./models.ts";
 import { previewThreads } from "../threadRowPreviewThreads.ts";
 import { threadGroupEditTargets } from "./threadGroups.ts";
 import { sortActiveThreadsByOrderKey } from "./threadSort.ts";
@@ -134,6 +135,69 @@ describe("buildThreadListItems", () => {
         settledOpen!.id,
       ],
     );
+  });
+
+  it("lists pinned, snoozed, and settled threads inside their project folder", () => {
+    const projectId = active!.projectId;
+    const inProject = (thread: EnvironmentThreadShell) => ({ ...thread, projectId });
+    const threads = [
+      inProject({ ...settledOpen!, settledOverride: "settled" }),
+      inProject({ ...settledOther!, snoozedUntil: "2026-06-03T09:00:00.000Z" }),
+      inProject(active!),
+      inProject({ ...pinned!, pinnedAt: "2026-06-01T00:00:00.000Z" }),
+    ];
+    const layout = buildThreadListItems({
+      threads,
+      environmentId: null,
+      searchQuery: "",
+      now: NOW,
+      settledShelfExpanded: false,
+      projectFolders: {
+        groups: [
+          {
+            key: "folder",
+            memberProjectRefs: [{ environmentId: active!.environmentId, projectId }],
+          },
+        ],
+        collapsedKeys: new Set(),
+        showAllKeys: new Set(),
+      },
+    });
+    const rows = buildThreadListRowItems({ ...layout, pendingTasks: [] });
+
+    expect(
+      rows.map((row) =>
+        row.type === "list-thread"
+          ? [row.item.thread.id, row.item.pinned, row.item.snoozed, row.item.settled]
+          : row.type,
+      ),
+    ).toEqual([
+      "list-project-folder",
+      [pinned!.id, true, false, false],
+      [active!.id, false, false, false],
+      [settledOther!.id, false, true, false],
+      [settledOpen!.id, false, false, true],
+    ]);
+  });
+
+  it("ends a folder with older threads in Load older, even with none loaded", () => {
+    const layout = buildThreadListItems({
+      threads: [],
+      environmentId: null,
+      searchQuery: "",
+      now: NOW,
+      projectFolders: {
+        groups: [{ key: "folder", memberProjectRefs: [], olderCount: 3 }],
+        collapsedKeys: new Set(),
+        showAllKeys: new Set(),
+      },
+    });
+    const rows = buildThreadListRowItems({ ...layout, pendingTasks: [] });
+
+    expect(rows.map((row) => row.type)).toEqual([
+      "list-project-folder",
+      "list-project-folder-older",
+    ]);
   });
 
   it("lays out collapsible group headings and shares snooze wake labels", () => {

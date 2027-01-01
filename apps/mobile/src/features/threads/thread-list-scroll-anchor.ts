@@ -30,6 +30,7 @@ export function isSimpleActiveInsertion<ItemT extends ScrollAnchorItem>(
         old.type === "list-thread" &&
         item.type === "list-thread" &&
         (old.item.pinned !== item.item.pinned ||
+          old.item.settled !== item.item.settled ||
           old.item.variant !== item.item.variant ||
           old.item.snoozed !== item.item.snoozed)
       ) {
@@ -62,7 +63,8 @@ export function isSimpleActiveInsertion<ItemT extends ScrollAnchorItem>(
         item.type !== "list-group" &&
         item.type !== "list-pending" &&
         item.type !== "list-project-folder" &&
-        item.type !== "list-project-folder-more"
+        item.type !== "list-project-folder-more" &&
+        item.type !== "list-project-folder-older"
       ) {
         seenShelf = true;
       }
@@ -72,6 +74,7 @@ export function isSimpleActiveInsertion<ItemT extends ScrollAnchorItem>(
       item.type !== "list-thread" ||
       (item.item.variant !== "card" && item.item.variant !== "folder") ||
       item.item.pinned ||
+      item.item.settled ||
       item.item.snoozed
     ) {
       return false;

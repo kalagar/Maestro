@@ -1,6 +1,7 @@
 import type { HomeProjectScope } from "@t3tools/client-runtime/state/home-project-scopes";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import {
+  type ProjectFolderOlderState,
   THREAD_LIST_SETTLED_PAGE_COUNT,
   resolveThreadListSnoozeMenuSelection,
   resolveThreadListSnoozePresets,
@@ -519,6 +520,8 @@ export function ProjectFolderHeader(props: {
 
 export function ProjectFolderMoreRow(props: {
   readonly hiddenCount: number;
+  /** Makes this the folder's "Load older" row. */
+  readonly older?: ProjectFolderOlderState;
   readonly onPress: () => void;
   readonly sidebarPane?: boolean;
 }) {
@@ -527,9 +530,19 @@ export function ProjectFolderMoreRow(props: {
   const sidebarPane = props.sidebarPane === true;
   const color = sidebarPane ? theme.drawerForegroundMuted : theme.muted;
   const count = props.hiddenCount;
+  const olderLabel =
+    props.older === "loading"
+      ? m(msg({ context: "older threads are loading" })`Loading`)
+      : props.older === "failed"
+        ? m(msg("Could not load older threads. Retry"))
+        : props.older === "available"
+          ? m(msg("Load older"))
+          : null;
   return (
     <Pressable
-      onPress={props.onPress}
+      onPress={() => {
+        if (props.older !== "loading") props.onPress();
+      }}
       layout={{
         flexDirection: "row",
         alignItems: "center",
@@ -539,13 +552,19 @@ export function ProjectFolderMoreRow(props: {
         paddingRight: sidebarPane ? SIDEBAR_EDGE_INSET : 20,
       }}
     >
-      <Icon name={count === 0 ? "chevron.up" : "chevron.down"} size={13} color={color} />
+      <Icon
+        name={count === 0 && olderLabel === null ? "chevron.up" : "chevron.down"}
+        size={13}
+        color={color}
+      />
       <Text fontSize={14} color={color} layout={{ flex: 1 }}>
-        {count > 0
-          ? m(
-              msg`${plural({ count }, { one: part`Show ${{ count }} more`, other: part`Show ${{ count }} more` })}`,
-            )
-          : m(msg("Show less"))}
+        {olderLabel !== null
+          ? olderLabel
+          : count > 0
+            ? m(
+                msg`${plural({ count }, { one: part`Show ${{ count }} more`, other: part`Show ${{ count }} more` })}`,
+              )
+            : m(msg("Show less"))}
       </Text>
     </Pressable>
   );

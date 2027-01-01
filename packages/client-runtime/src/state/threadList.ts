@@ -577,4 +577,18 @@ export function resolveOlderSettledScopes(input: {
   });
 }
 
+/** The threads that belong to one of these projects, as a project folder holds them. */
+export function threadsInProjects<
+  T extends { readonly environmentId: EnvironmentId; readonly projectId: ProjectId },
+>(
+  threads: ReadonlyArray<T>,
+  refs: ReadonlyArray<{
+    readonly environmentId: EnvironmentId;
+    readonly projectId: ProjectId;
+  }>,
+): T[] {
+  const keys = new Set(refs.map((ref) => `${ref.environmentId}:${ref.projectId}`));
+  return threads.filter((thread) => keys.has(`${thread.environmentId}:${thread.projectId}`));
+}
+
 export * from "./threadListLayout.ts";

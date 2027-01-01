@@ -1,2 +1,2 @@
 [ "$1" = "rebase" ] || exit 0
-node branding/apply.mjs && git diff --quiet || echo "FA Code branding was reapplied after the rebase. Review and commit it: git status"
+node branding/apply.mjs && git diff --quiet || echo "CodeFA branding was reapplied after the rebase. Review and commit it: git status"

@@ -7497,6 +7497,7 @@
   "5ca008b1629ffacb": ["Pull requests : ", ["count"]],
   "3e9a8eef15d24479": "Affiche les fils du groupe.",
   "5de57696f3ecc2e5": "Masque les fils du groupe.",
+  "7071c8e3ab521863": "Charger les plus anciens",
   "f2ed9b1dffc8ebe7": "Ouvre le brouillon dans la zone de saisie de nouvelle tâche.",
   "0b79382c585d2aed": "Envoyée dès que l’environnement se reconnecte. Ouvre la tâche pour la modifier.",
   "1055bdbfa8f7525f": "Les fils d'un groupe s'affichent ensemble, y compris entre projets et machines.",

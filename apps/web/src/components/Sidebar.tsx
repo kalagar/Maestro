@@ -47,6 +47,8 @@ import {
   partitionThreadList,
   PROJECT_FOLDER_PREVIEW_COUNT,
   resolveOlderSettledScopes,
+  resolveProjectFolderOlderState,
+  threadsInProjects,
   canLeadThreadList,
   searchThreadList,
   THREAD_LIST_SETTLED_INITIAL_COUNT,
@@ -615,14 +617,30 @@ function useSidebarThreads(input: {
 
   const { pinnedThreads, activeThreads, workingThreads, snoozedThreads, settledThreads } =
     partition;
+  // A folder's "Load older" reads pages until that folder lists this many settled threads.
+  const [olderRequest, setOlderRequest] = useState<{
+    readonly scopeKey: string | null;
+    readonly folderKey: string;
+    readonly target: number;
+  } | null>(null);
+  const requestedFolder =
+    olderRequest?.scopeKey === projectScopeKey
+      ? folderGroups?.find((group) => group.projectKey === olderRequest.folderKey)
+      : undefined;
+  const olderSettledScopes = resolveOlderSettledScopes({
+    environmentIds: [...serverConfigs.keys()],
+    scopedProjectKeys,
+  });
   // Older settled threads load in pages; the shelf lists them only as far as they are loaded.
   const olderSettledShelf = useOlderSettledShelf({
-    scopes: resolveOlderSettledScopes({
-      environmentIds: [...serverConfigs.keys()],
-      scopedProjectKeys,
-    }),
-    expanded: settledShelfExpanded,
-    visibleCount: settledVisibleCount,
+    scopes: olderSettledScopes,
+    expanded: folderGroups !== null || settledShelfExpanded,
+    visibleCount:
+      folderGroups === null
+        ? settledVisibleCount
+        : requestedFolder === undefined
+          ? 0
+          : olderRequest!.target,
   });
   const shelves = deriveThreadListShelves({
     workingThreads,
@@ -637,10 +655,24 @@ function useSidebarThreads(input: {
     isListedSettled: olderSettledShelf.isListed,
     unloadedSettledCount: olderSettledShelf.unloadedCount(partition.visibleThreads),
   });
+  const listedSettledIn = (group: SidebarProjectSnapshot) =>
+    threadsInProjects(shelves.listedSettledThreads, group.memberProjectRefs);
   const olderSettledFailed = useOlderSettledShelfGrowth(
     olderSettledShelf,
-    shelves.listedSettledThreads,
+    folderGroups === null
+      ? shelves.listedSettledThreads
+      : requestedFolder === undefined
+        ? EMPTY_THREADS
+        : listedSettledIn(requestedFolder),
   );
+  const olderCountIn = (group: SidebarProjectSnapshot) =>
+    olderSettledShelf.unloadedCount(
+      partition.visibleThreads,
+      resolveOlderSettledScopes({
+        environmentIds: olderSettledScopes.map((scope) => scope.environmentId),
+        projectRefs: group.memberProjectRefs,
+      }),
+    );
   const {
     settledCount,
     hiddenSettledCount,
@@ -651,7 +683,11 @@ function useSidebarThreads(input: {
   const projectFolders =
     folderGroups === null
       ? null
-      : groupSidebarThreadsByProject(folderGroups, activeThreads, keepEmpty).map((folder) => {
+      : groupSidebarThreadsByProject(
+          folderGroups,
+          [...pinnedThreads, ...activeThreads, ...snoozedThreads, ...settledThreads],
+          (group) => keepEmpty(group) || olderCountIn(group) > 0,
+        ).map((folder) => {
           const collapsed = !resolveProjectExpanded(
             projectExpandedById,
             sidebarFolderExpansionKeys(folder.group),
@@ -673,17 +709,27 @@ function useSidebarThreads(input: {
                 ],
             hiddenThreads: listsAll ? EMPTY_THREADS : hidden,
             canShowLess: showAll && hidden.length > 0,
+            older: resolveProjectFolderOlderState({
+              collapsed,
+              hiddenCount: listsAll ? 0 : hidden.length,
+              olderCount: olderCountIn(folder.group),
+              read:
+                requestedFolder?.projectKey === folder.group.projectKey
+                  ? { loading: olderSettledShelf.loading, failed: olderSettledFailed }
+                  : null,
+            }),
           };
         });
-  const orderedThreads = [
-    ...pinnedThreads,
-    ...(projectFolders === null
-      ? activeThreads
-      : projectFolders.flatMap((folder) => folder.threads)),
-    ...visibleWorkingThreads,
-    ...visibleSnoozedThreads,
-    ...renderedSettledThreads,
-  ];
+  const orderedThreads =
+    projectFolders === null
+      ? [
+          ...pinnedThreads,
+          ...activeThreads,
+          ...visibleWorkingThreads,
+          ...visibleSnoozedThreads,
+          ...renderedSettledThreads,
+        ]
+      : projectFolders.flatMap((folder) => folder.threads);
   const sectionByThreadKey = new Map<string, SidebarSection>();
   for (const [list, section] of [
     [pinnedThreads, "pinned"],
@@ -735,6 +781,19 @@ function useSidebarThreads(input: {
         if (!next.delete(projectKey)) next.add(projectKey);
         return next;
       }),
+    loadOlderInFolder: (group: SidebarProjectSnapshot) => {
+      if (olderSettledShelf.loading) return;
+      // New rows sort last, past a short folder's preview.
+      setShowAllFolderKeys((current) => new Set(current).add(group.projectKey));
+      olderSettledShelf.retry();
+      // A failed page was already counted when it was first asked for.
+      if (olderSettledFailed && requestedFolder?.projectKey === group.projectKey) return;
+      setOlderRequest({
+        scopeKey: projectScopeKey,
+        folderKey: group.projectKey,
+        target: listedSettledIn(group).length + THREAD_LIST_SETTLED_PAGE_COUNT,
+      });
+    },
     renderedSettledThreads,
     visibleSnoozedThreads,
     visibleWorkingThreads,
@@ -1502,6 +1561,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     projectFolders,
     toggleProjectFolder,
     toggleProjectFolderShowAll,
+    loadOlderInFolder,
     renderedSettledThreads,
     visibleSnoozedThreads,
     visibleWorkingThreads,
@@ -1536,11 +1596,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const { outlines, groupOutlines, groupOutlinesByGroup, toggleGroup, orderedThreadKeys } =
     useSidebarOutlines({
       sections: [
-        ["pinned", pinnedThreads],
+        ["pinned", projectFolders === null ? pinnedThreads : []],
         ["active", projectFolders === null ? activeThreads : []],
         ["working", workingShelfExpanded ? visibleWorkingThreads : []],
-        ["snoozed", snoozedShelfExpanded ? visibleSnoozedThreads : []],
-        ["settled", settledShelfExpanded ? renderedSettledThreads : []],
+        ["snoozed", snoozedShelfExpanded && projectFolders === null ? visibleSnoozedThreads : []],
+        ["settled", settledShelfExpanded && projectFolders === null ? renderedSettledThreads : []],
       ],
       routeKey: routeRowThreadKey,
       threadKeys: allOrderedThreadKeys,
@@ -2575,10 +2635,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       items.push(...rowsOf(visibleWorkingThreads, "working"));
     }
     if (snoozedThreads.length > 0) {
-      items.push({ kind: "marker", marker: "snoozed-header" });
+      if (!projectFolders) items.push({ kind: "marker", marker: "snoozed-header" });
       items.push(...rowsOf(visibleSnoozedThreads, "snoozed"));
     }
-    items.push({ kind: "marker", marker: "settled-header" });
+    if (!projectFolders) items.push({ kind: "marker", marker: "settled-header" });
     const settledRows = rowsOf(renderedSettledThreads, "settled");
     items.push({ kind: "marker", marker: "settled-placeholder" });
     items.push(...settledRows);
@@ -4294,8 +4354,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         continue;
                       }
                       if (item.kind === "thread") {
-                        // Folders draw active rows in their own place below.
-                        if (projectFolders !== null && item.section === "active") continue;
+                        // Folders draw every row in their own place below.
+                        if (projectFolders !== null) continue;
                         if (!item.hidden)
                           items.push(renderThreadRow(threadByKey.get(item.key)!, item.section));
                         continue;
@@ -4319,7 +4379,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             />,
                           );
                           for (const thread of folder.threads) {
-                            items.push(renderThreadRow(thread, "active", folderRow));
+                            const section = sectionByThreadKey.get(threadShellKey(thread))!;
+                            items.push(renderThreadRow(thread, section, folderRow));
                           }
                           if (showMore || folder.canShowLess) {
                             items.push(
@@ -4349,6 +4410,30 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                         },
                                       )}`
                                     : gt`Show less`}
+                                </button>
+                              </li>,
+                            );
+                          }
+                          if (folder.older !== undefined) {
+                            items.push(
+                              <li
+                                key={`project-folder-older:${folder.group.projectKey}`}
+                                className="list-none"
+                              >
+                                <button
+                                  type="button"
+                                  data-sidebar-row={`${folderRow}:older`}
+                                  data-sidebar-parent={folderRow}
+                                  aria-disabled={folder.older === "loading"}
+                                  onClick={() => loadOlderInFolder(folder.group)}
+                                  className={REVEAL_ROW_CLASS_NAME}
+                                >
+                                  <ChevronDownIcon aria-hidden className="size-4 shrink-0" />
+                                  {folder.older === "loading"
+                                    ? gt`Loading`
+                                    : folder.older === "failed"
+                                      ? gt`Could not load older threads. Retry`
+                                      : gt`Load older`}
                                 </button>
                               </li>,
                             );
@@ -4468,7 +4553,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     }
                     return items;
                   })()}
-                  {settledShelfExpanded && hiddenSettledCount > 0 ? (
+                  {projectFolders === null && settledShelfExpanded && hiddenSettledCount > 0 ? (
                     <li className="list-none">
                       <button
                         type="button"

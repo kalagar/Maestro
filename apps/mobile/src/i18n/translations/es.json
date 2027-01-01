@@ -7473,6 +7473,7 @@
   "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "3e9a8eef15d24479": "Muestra los hilos del grupo.",
   "5de57696f3ecc2e5": "Oculta los hilos del grupo.",
+  "7071c8e3ab521863": "Cargar anteriores",
   "f2ed9b1dffc8ebe7": "Abre el borrador en el cuadro de mensaje de la tarea nueva.",
   "0b79382c585d2aed": "Se envía cuando el entorno se vuelve a conectar. Abre la tarea para editarla.",
   "1055bdbfa8f7525f": "Los hilos de un grupo aparecen juntos, también entre proyectos y máquinas.",

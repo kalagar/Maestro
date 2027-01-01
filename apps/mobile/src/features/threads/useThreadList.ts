@@ -17,6 +17,8 @@ import {
   threadListInboxReturns,
   threadListLayoutTime,
   threadListMinute,
+  threadsInProjects,
+  THREAD_LIST_SETTLED_PAGE_COUNT,
   type ThreadListItem,
   type ThreadListMessageMatches,
   type ThreadListProjectFolders,
@@ -265,6 +267,14 @@ export function useThreadList(input: {
     activeReorderMask,
     activeReorderDisabled,
   ]);
+  // A folder's "Load older" reads pages until that folder lists this many settled threads.
+  const [olderRequest, setOlderRequest] = useState<{
+    readonly folderKey: string;
+    readonly target: number;
+  } | null>(null);
+  const requestedFolder = projectFolders?.groups.find(
+    (group) => group.key === olderRequest?.folderKey,
+  );
   // Older settled threads load in pages; the shelf lists them only as far as they are loaded.
   const scopes = useMemo(
     () =>
@@ -279,11 +289,62 @@ export function useThreadList(input: {
   );
   const olderSettledShelf = useOlderSettledShelf({
     scopes,
-    expanded: input.settledShelfExpanded,
+    expanded: projectFolders !== null || input.settledShelfExpanded,
     // A search lists only matches, so the shelf would page forever; loaded pages stay.
-    visibleCount: input.searchQuery.trim().length === 0 ? input.settledLimit : 0,
+    visibleCount:
+      input.searchQuery.trim().length > 0
+        ? 0
+        : projectFolders === null
+          ? input.settledLimit
+          : requestedFolder === undefined
+            ? 0
+            : olderRequest!.target,
   });
   const { isListed, unloadedCount } = olderSettledShelf;
+  const scopedThreads = useMemo(
+    () =>
+      threads.filter(
+        (thread) =>
+          thread.archivedAt === null &&
+          scopes.some(
+            (scope) =>
+              scope.environmentId === thread.environmentId &&
+              (scope.projectIds === null || scope.projectIds.includes(thread.projectId)),
+          ),
+      ),
+    [threads, scopes],
+  );
+  const foldersWithOlder = useMemo((): ThreadListProjectFolders | null => {
+    if (projectFolders === null) return null;
+    const environmentIds = scopes.map((scope) => scope.environmentId);
+    return {
+      ...projectFolders,
+      groups: projectFolders.groups.map((group) => ({
+        ...group,
+        olderCount: unloadedCount(
+          scopedThreads,
+          resolveOlderSettledScopes({ environmentIds, projectRefs: group.memberProjectRefs }),
+        ),
+      })),
+      olderRead:
+        requestedFolder === undefined
+          ? null
+          : {
+              folderKey: requestedFolder.key,
+              loading: olderSettledShelf.loading,
+              failed: olderSettledShelf.failed,
+            },
+    };
+  }, [
+    projectFolders,
+    scopes,
+    scopedThreads,
+    unloadedCount,
+    requestedFolder,
+    olderSettledShelf.loading,
+    olderSettledShelf.failed,
+  ]);
+
   const layout = useMemo(
     () =>
       buildThreadListItems({
@@ -304,7 +365,7 @@ export function useThreadList(input: {
         now: layoutTime,
         workingShelfEnabled,
         workingShelfExpanded: input.workingShelfExpanded,
-        projectFolders,
+        projectFolders: foldersWithOlder,
         inboxReturnAt: inbox.returnedAt,
         isWorking: inbox.isWorking,
         snoozedShelfExpanded: input.snoozedShelfExpanded,
@@ -312,17 +373,7 @@ export function useThreadList(input: {
         selectedThreadKey: input.selectedThreadKey,
         toggledGroupKeys: input.toggledGroupKeys,
         isListedSettled: isListed,
-        unloadedSettledCount: unloadedCount(
-          threads.filter(
-            (thread) =>
-              thread.archivedAt === null &&
-              scopes.some(
-                (scope) =>
-                  scope.environmentId === thread.environmentId &&
-                  (scope.projectIds === null || scope.projectIds.includes(thread.projectId)),
-              ),
-          ),
-        ),
+        unloadedSettledCount: unloadedCount(scopedThreads),
       }),
     [
       input.pendingOrder,
@@ -338,7 +389,7 @@ export function useThreadList(input: {
       layoutTime,
       workingShelfEnabled,
       input.workingShelfExpanded,
-      projectFolders,
+      foldersWithOlder,
       inbox.returnedAt,
       inbox.isWorking,
       input.snoozedShelfExpanded,
@@ -347,13 +398,30 @@ export function useThreadList(input: {
       input.toggledGroupKeys,
       isListed,
       unloadedCount,
-      scopes,
+      scopedThreads,
     ],
   );
+  const listedSettledIn = (group: ThreadListProjectFolders["groups"][number]) =>
+    threadsInProjects(layout.listedSettledThreads, group.memberProjectRefs);
   const olderSettledFailed = useOlderSettledShelfGrowth(
     olderSettledShelf,
-    layout.listedSettledThreads,
+    projectFolders === null
+      ? layout.listedSettledThreads
+      : requestedFolder === undefined
+        ? []
+        : listedSettledIn(requestedFolder),
   );
+  const loadOlderInFolder = (folderKey: string) => {
+    const group = projectFolders?.groups.find((candidate) => candidate.key === folderKey);
+    if (group === undefined || olderSettledShelf.loading) return;
+    olderSettledShelf.retry();
+    // A failed page was already counted when it was first asked for.
+    if (olderSettledFailed && requestedFolder?.key === folderKey) return;
+    setOlderRequest({
+      folderKey,
+      target: listedSettledIn(group).length + THREAD_LIST_SETTLED_PAGE_COUNT,
+    });
+  };
   const contentOnlyThreadKeys = useKeySet([...layout.contentOnlyThreadKeys].sort().join("\n"));
   const pendingTasks = useMemo(() => {
     const scopedProjectKeys =
@@ -421,7 +489,14 @@ export function useThreadList(input: {
     input.shelfPreferencesLoaded,
     messages,
   ]);
-  return { layout, items, contentOnlyThreadKeys, olderSettledShelf, olderSettledFailed };
+  return {
+    layout,
+    items,
+    contentOnlyThreadKeys,
+    olderSettledShelf,
+    olderSettledFailed,
+    loadOlderInFolder,
+  };
 }
 
 const EMPTY_PROJECT_SCOPES: ReadonlyMap<string, HomeProjectScope> = new Map();
@@ -463,7 +538,11 @@ export function useThreadListProjectFolders(input: {
       if (!next.delete(folderKey)) next.add(folderKey);
       return next;
     });
+  /** Lists a whole folder, so older rows that load into it show. */
+  const showAll = (folderKey: string) =>
+    setShowAllKeys((current) => new Set(current).add(folderKey));
   return {
+    showAll,
     projectFolders,
     scopeByKey,
     preferredProjectKey: preferredProjectRef

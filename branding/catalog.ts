@@ -2,6 +2,6 @@
 export const rebrandCatalog = (catalog: unknown): unknown =>
   JSON.parse(
     JSON.stringify(catalog)
-      .replace(/T3([ -])Code/g, "FA$1Code")
+      .replace(/T3[ -]Code/g, "CodeFA")
       .replaceAll("DM Sans", "Exo 2"),
   );
