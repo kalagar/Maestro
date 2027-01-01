@@ -162,6 +162,17 @@ const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
     add: defaultKeybinding("usage.period.quarter", "mod+alt+4"),
     replaceWith: defaultKeybinding("usage.period.quarter", "mod+shift+4"),
   },
+  // Cmd+T now opens a chat tab; saved configs need the rule added and the right panel moved off it.
+  {
+    id: "chat.newLocal:mod+t",
+    match: defaultKeybinding("chat.newLocal", "mod+shift+n"),
+    add: defaultKeybinding("chat.newLocal", "mod+t"),
+  },
+  {
+    id: "rightPanel.new:mod+alt+t",
+    match: { key: "mod+t", command: "rightPanel.new", when: "rightPanelOpen && !terminalFocus" },
+    replaceWith: defaultKeybinding("rightPanel.new", "mod+alt+t"),
+  },
 ];
 
 function keybindingShortcutContext(rule: KeybindingRule): string | null {
