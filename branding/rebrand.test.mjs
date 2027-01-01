@@ -6,7 +6,7 @@ import * as NodeTest from "node:test";
 import { rebrand, rebrandSource } from "./rebrand.ts";
 
 NodeTest.test("swaps the product name but keeps upstream's legacy profile folders", () => {
-  NodeAssert.equal(rebrand("T3 Code (Nightly), T3-Code-App"), "FA Code (Nightly), FA-Code-App");
+  NodeAssert.equal(rebrand("T3 Code (Nightly), T3-Code-App"), "CodeFA (Nightly), CodeFA-App");
   NodeAssert.equal(
     rebrandSource('"T3 Code (Alpha)"', "/src/app/DesktopUserData.ts"),
     '"T3 Code (Alpha)"',

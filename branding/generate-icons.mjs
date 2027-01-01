@@ -1,4 +1,4 @@
-// Renders every FA Code icon from the fA mark: node branding/generate-icons.mjs
+// Renders every CodeFA icon from the fA mark: node branding/generate-icons.mjs
 import * as NodeFS from "node:fs";
 import * as NodeModule from "node:module";
 

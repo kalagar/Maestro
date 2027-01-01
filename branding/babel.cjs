@@ -31,7 +31,7 @@ module.exports = ({ types: t }) => {
       if (!t.isIdentifier(node.arguments[0], { name: "string" })) return;
       node.arguments[0] = t.callExpression(
         t.memberExpression(node.arguments[0], t.identifier("replace")),
-        [t.regExpLiteral("FA([ -])Code", "g"), t.stringLiteral("T3$1Code")],
+        [t.regExpLiteral("CodeFA", "g"), t.stringLiteral("T3 Code")],
       );
     },
   };

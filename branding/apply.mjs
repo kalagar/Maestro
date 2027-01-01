@@ -58,8 +58,8 @@ rewrite([
 rewrite(
   ["apps/mobile-nitro/ios/ReactNitro.xcodeproj/project.pbxproj"],
   [
-    ['APP_DISPLAY_NAME = "T3Nitro', 'APP_DISPLAY_NAME = "FA Code'],
-    ["APP_DISPLAY_NAME = T3Nitro;", 'APP_DISPLAY_NAME = "FA Code";'],
+    ['APP_DISPLAY_NAME = "T3Nitro', 'APP_DISPLAY_NAME = "CodeFA'],
+    ["APP_DISPLAY_NAME = T3Nitro;", 'APP_DISPLAY_NAME = "CodeFA";'],
   ],
 );
 rewrite(

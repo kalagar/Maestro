@@ -1094,7 +1094,7 @@ final class ComposeTab: UIView, UITabBarDelegate {
     applyPlacement()
   }
 
-  /// FA Code's primary accent (#c026d3 light / #c026d3 dark), matching apps/mobile's tab bar tint.
+  /// CodeFA's primary accent (#c026d3 light / #c026d3 dark), matching apps/mobile's tab bar tint.
   static let primaryTintColor = UIColor { traits in
     traits.userInterfaceStyle == .dark
       ? UIColor(red: 0x34 / 255.0, green: 0x6b / 255.0, blue: 0xf1 / 255.0, alpha: 1)

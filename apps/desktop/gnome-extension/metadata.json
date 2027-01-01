@@ -1,7 +1,7 @@
 {
   "uuid": "snap-shot@t3.codes",
-  "name": "FA Code SnapShots",
-  "description": "Allows FA Code to capture the focused window, identify it for optional accessibility text, and animate it into FA Code. Disable this extension to revoke access.",
+  "name": "CodeFA SnapShots",
+  "description": "Allows CodeFA to capture the focused window, identify it for optional accessibility text, and animate it into CodeFA. Disable this extension to revoke access.",
   "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
   "version": 3,
   "url": "https://github.com/pingdotgg/t3code"

@@ -4,7 +4,7 @@ import { FITTED_LOGO_PATH, FITTED_LOGO_VIEWBOX } from "./logo.ts";
  * Swaps upstream's name and wordmark for ours while bundling, so source files keep upstream's
  * text and rebases never conflict on it.
  */
-const PRODUCT_NAME = /T3([ -])Code/g;
+const PRODUCT_NAME = /T3[ -]Code/g;
 const SHORT_NAME = /(["'`>])T3(?=["'`<])/g;
 const WORDMARK_PATH = /M33\.4509[ ,]93V47\.56H15\.5309[^"'`\\]*/g;
 const WORDMARK_VIEWBOX = "15.5309 37 94.3941 56.96";
@@ -15,8 +15,8 @@ const GT_HASH_INPUT = "utf8ToBytes(string)";
 
 export const rebrand = (text: string): string =>
   text
-    .replaceAll("<strong>T3</strong> Code", "<strong>FA</strong> Code")
-    .replace(PRODUCT_NAME, "FA$1Code")
+    .replaceAll("<strong>T3</strong> Code", "<strong>Code</strong>FA")
+    .replace(PRODUCT_NAME, "CodeFA")
     .replaceAll("DM Sans", "Exo 2")
     .replace(SHORT_NAME, "$1FA")
     .replace(WORDMARK_PATH, FITTED_LOGO_PATH)
@@ -26,7 +26,7 @@ export const rebrandSource = (code: string, id: string): string => {
   if (LEGACY_NAMES.test(id)) return code;
   if (!/[\\/]node_modules[\\/]/.test(id)) return rebrand(code);
   return /[\\/]generaltranslation[\\/]/.test(id)
-    ? code.replaceAll(GT_HASH_INPUT, 'utf8ToBytes(string.replace(/FA([ -])Code/g, "T3$1Code"))')
+    ? code.replaceAll(GT_HASH_INPUT, 'utf8ToBytes(string.replace(/CodeFA/g, "T3 Code"))')
     : code;
 };
 
